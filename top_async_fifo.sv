@@ -10,7 +10,7 @@ module top_asyn_fifo(
     input  logic       r_en,
     output logic [7:0] data_out,
     output logic       empty
-)
+);
 logic [3:0] b_wptr, b_rptr;
 logic [3:0] g_wptr, g_rptr;
 logic [3:0] g_wptr_synch, g_rptr_synch;
@@ -39,7 +39,7 @@ write_ptr w_handler(
     .g_wptr(g_wptr),
     .b_wptr(b_wptr),
     .full (full)
-)
+);
 
 
 read_ptr r_handler(
@@ -50,7 +50,7 @@ read_ptr r_handler(
     .g_rptr(g_rptr),
     .b_rptr(b_rptr),
     .empty(empty)
-)
+);
 
 mem_fifo memory (
     .wclk(wclk),
