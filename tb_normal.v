@@ -13,7 +13,7 @@ module tb_async_fifo;
     logic [7:0]data_out;
     logic empty;
 
-    async_fifo dut (
+    top_async_fifo dut (
         .wclk (wclk),
         .wrst_n (wrst_n),
         .w_en (w_en),
