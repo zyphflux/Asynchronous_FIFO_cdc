@@ -1,2 +1,144 @@
-# Asynchronous_FIFO_cdc
-8×8 Asynchronous FIFO implemented in modular SystemVerilog with Gray-code pointers, 2-FF CDC synchronizers, and dual-port memory.
+# 8-Bit-Asynchronous-FIFO-SystemVerilog
+
+A complete RTL implementation of an **8-depth, 8-bit Asynchronous FIFO** in SystemVerilog, coded in **Visual Studio Code** and synthesized, elaborated, and verified in **AMD Vivado (XSim)**—featuring dual independent clock domains (`wclk` and `rclk`), Gray-code pointer conversion, 2-flip-flop clock-domain crossing (CDC) synchronizers, full/empty boundary protection, and 5 targeted simulation waveforms.
+
+---
+
+## Project Overview
+
+This project implements and verifies a complete **8-depth, 8-bit Asynchronous FIFO** from scratch in pure **SystemVerilog**. The design covers the full RTL development, schematic elaboration, and behavioral verification cycle using **VS Code** for RTL authoring and **AMD Vivado** for synthesis, RTL schematic inspection, and waveform verification.
+
+The design consists of a top-level structural wrapper (`top_asyn_fifo`), a write pointer handler (`write_ptr`), a read pointer handler (`read_ptr`), two dual-flip-flop synchronizers (`synch_2ff` for `Wflipflop` and `Rflipflop`), and an 8 × 8-bit dual-port memory array (`mem_fifo`), verified through 5 dedicated SystemVerilog testbenches covering normal operation, overflow, underflow, simultaneous read/write, and mid-stream reset recovery.
+
+---
+
+## Directory Structure
+
+```text
+async_fifo_8bit/
+├── top_asyn_fifo.sv                # Top-level structural wrapper integrating both clock domains
+├── write_ptr.sv                    # Write domain pointer handler (b_wptr, g_wptr, full flag)
+├── read_ptr.sv                     # Read domain pointer handler (b_rptr, g_rptr, empty flag)
+├── synch_2ff.sv                    # 2-FF CDC synchronizers (Wflipflop & Rflipflop)
+├── mem_fifo.sv                     # Dual-port 8 x 8-bit memory array
+│
+├── tb_normal.sv                    # TB1: Normal write and read sequence verification
+├── tb_overflow.sv                  # TB2: Overflow boundary & full flag protection
+├── tb_underflow.sv                 # TB3: Underflow boundary & empty flag protection
+├── tb_sim_rw.sv                    # TB4: Simultaneous read/write using fork...join
+├── tb_mid_reset.sv                 # TB5: Mid-stream active-low reset & recovery
+│
+├── docs/                           # Project documentation, schematics & captures
+│   ├── async_fifo_schematic.png    # Elaborated RTL schematic preview
+│   ├── tb_normal_waveform.png      # Normal operation simulation waveform
+│   ├── tb_overflow_waveform.png    # Overflow protection simulation waveform
+│   ├── tb_underflow_waveform.png   # Underflow protection simulation waveform
+│   ├── tb_sim_rw_waveform.png      # Simultaneous R/W simulation waveform
+│   └── tb_mid_reset_waveform.png   # Mid-stream reset simulation waveform
+│
+└── README.md                       # Project documentation & verification report
+```
+
+---
+
+## Design Parameters
+
+| Parameter | Value |
+| :--- | :--- |
+| `DATA_WIDTH` | 8 bits (`[7:0]`) |
+| `FIFO_DEPTH` | 8 slots |
+| `PTR_WIDTH` | 4 bits (`[3:0]`, extra MSB for wrap-around detection) |
+| `CDC_METHOD` | Gray-code pointers + 2-flip-flop synchronizers |
+| `Write Clock (wclk)` | 100 MHz (`10 ns` period / `#5` half-period) |
+| `Read Clock (rclk)` | 62.5 MHz (`16 ns` period / `#8` half-period) |
+| `Reset` | Active-low (`wrst_n`, `rrst_n`) |
+| `Architecture` | Dual-Clock Asynchronous FIFO |
+
+---
+
+## Top-Level Interface & Port Map
+
+Each signal belongs strictly to either the **Write (`wclk`)** or **Read (`rclk`)** clock domain:
+
+| Port | Direction | Width | Clock Domain | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `wclk` | Input | 1 | Write | Write domain clock (100 MHz) |
+| `wrst_n` | Input | 1 | Write | Active-low write domain reset |
+| `w_en` | Input | 1 | Write | Write enable (ignored when `full = 1`) |
+| `data_in` | Input | 8 | Write | 8-bit input data written into FIFO |
+| `full` | Output | 1 | Write | Asserts `1` when all 8 slots are filled |
+| `rclk` | Input | 1 | Read | Read domain clock (62.5 MHz) |
+| `rrst_n` | Input | 1 | Read | Active-low read domain reset |
+| `r_en` | Input | 1 | Read | Read enable (ignored when `empty = 1`) |
+| `data_out` | Output | 8 | Read | 8-bit output data read from FIFO |
+| `empty` | Output | 1 | Read | Asserts `1` when FIFO has no unread data |
+
+---
+
+## RTL Schematic & Simulation Waveform
+
+### Elaborated RTL Schematic (AMD Vivado)
+
+![Asynchronous FIFO RTL Schematic](docs/ASYNC_FIFO.png)
+
+### Behavioral Simulation Waveforms (AMD Vivado)
+*(Place your captured Vivado waveform screenshots inside `docs/`)*
+* **Normal Operation (`tb_normal.sv`):** `docs/tb_normal_waveform.png`
+* **Overflow Protection (`tb_overflow.sv`):** `docs/tb_overflow_waveform.png`
+* **Underflow Protection (`tb_underflow.sv`):** `docs/tb_underflow_waveform.png`
+* **Simultaneous Read & Write (`tb_sim_rw.sv`):** `docs/tb_sim_rw_waveform.png`
+* **Mid-Stream Reset (`tb_mid_reset.sv`):** `docs/tb_mid_reset_waveform.png`
+
+---
+
+## List of Verification Checks
+
+| Check ID | Testbench File | Verification Stage | Expected Behavior | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `VC01` | `tb_normal.sv` | Normal Operation | Writes `29, 3, 7` on `wclk`, reads back `29, 3, 7` in exact FIFO order on `rclk` | `[PASS]` |
+| `VC02` | `tb_overflow.sv` | Overflow Protection | Writes `11–88`, asserts `full = 1`, blocks extra writes (`99, 111`), clears `full` via 2-FF sync once reading begins | `[PASS]` |
+| `VC03` | `tb_underflow.sv` | Underflow Protection | Blocks reads while `empty = 1` after reset; writes `10, 20, 30`, reads 5 times without corrupting `rptr` or outputting garbage | `[PASS]` |
+| `VC04` | `tb_sim_rw.sv` | Simultaneous R/W | Fills 4 slots (`10–40`), drives `w_en = 1` and `r_en = 1` in parallel (`fork...join`), reads `10–80` cleanly in order | `[PASS]` |
+| `VC05` | `tb_mid_reset.sv` | Mid-Stream Reset | Writes `10–40`, asserts `wrst_n = 0` & `rrst_n = 0` mid-transfer; `empty` jumps to `1`; post-reset writes `201, 202` read cleanly with no stale data | `[PASS]` |
+
+---
+
+## Running the Simulation
+
+### In AMD Vivado (Primary Workflow)
+
+1. Open **AMD Vivado** and create a new RTL Project (`async_fifo_new`).
+2. Add `top_asyn_fifo.sv`, `write_ptr.sv`, `read_ptr.sv`, `synch_2ff.sv`, and `mem_fifo.sv` as **Design Sources**.
+3. Add the 5 testbenches (`tb_normal.sv`, `tb_overflow.sv`, `tb_underflow.sv`, `tb_sim_rw.sv`, `tb_mid_reset.sv`) as **Simulation Sources**.
+4. Right-click the testbench you want to verify (e.g., `tb_overflow`) → **Set as Top**.
+5. Click **Flow Navigator → Simulation → Run Simulation → Run Behavioral Simulation**.
+6. Right-click `data_in[7:0]` and `data_out[7:0]` → **Radix → Unsigned Decimal**, press **Zoom Fit (`Shift + F6`)**, and inspect the waveform and Tcl Console output:
+
+```text
+Time 115000 | w_en=1 data_in=88 full=0 || r_en=0 data_out=xx empty=0
+Time 125000 | w_en=1 data_in=99 full=1 || r_en=0 data_out=xx empty=0
+```
+
+---
+
+## Known Issues Found & Resolved During Verification
+
+Three issues were identified and resolved during Vivado simulation:
+
+1. **Testbench File Type Mismatch (`tb_normal.v` → `tb_normal.sv`)** — Vivado failed the `xvlog` compile step when SystemVerilog types (`logic`) were compiled under a `.v` Verilog file extension; resolved by converting the testbenches to `.sv` (SystemVerilog).
+2. **XSim Log Lock (`simulate.log`)** — Stale `xsim.exe` / `xsimk.exe` background processes held a lock on `simulate.log` when rerunning simulations; resolved by terminating the active simulation session cleanly before launching a new run.
+3. **Waveform Radix Interpretation** — Hexadecimal defaults in Vivado made decimal test vectors (`11–88`, `99`, `111`) appear as `0b–58`, `63`, `6f`; resolved by switching `data_in` and `data_out` radix to **Unsigned Decimal**.
+
+---
+
+## Requirements
+
+* **Visual Studio Code** (with Verilog-HDL / SystemVerilog extension for RTL editing)
+* **AMD Vivado Design Suite** (for RTL synthesis, schematic elaboration, and behavioral simulation)
+* Pure **SystemVerilog** — no external IP cores required
+
+---
+
+## Author
+
+**Abhay** — Digital Design / VLSI Project (`8-Bit Asynchronous FIFO`)
