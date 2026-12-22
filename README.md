@@ -94,6 +94,20 @@ Each signal belongs strictly to either the **Write (`wclk`)** or **Read (`rclk`)
 * **Mid-Stream Reset (`tb_mid_reset.sv`):**
   ![Mid-Stream Reset](mid_reset.png)
 ---
+## FIFO Depth Calculation & Sizing
+
+This design uses a fixed depth of **8 slots** (`FIFO_DEPTH = 8`, requiring 4-bit pointers for wrap-around detection) operating between a **100 MHz write clock (`wclk`, $T_w = 10\text{ ns}$)** and a **62.5 MHz read clock (`rclk`, $T_r = 16\text{ ns}$)**.
+
+### Minimum Depth Formula
+For a continuous back-to-back write burst of $B$ words with no idle cycles:
+
+$$\text{Depth}_{\min} = B - \left\lfloor B \times \frac{f_r}{f_w} \right\rfloor$$
+
+### Maximum Safe Burst Size (for `FIFO_DEPTH = 8`)
+$$B_{\max} = \left\lfloor \frac{D}{1 - \frac{f_r}{f_w}} \right\rfloor = \left\lfloor \frac{8}{1 - \frac{62.5}{100}} \right\rfloor = \left\lfloor \frac{8}{0.375} \right\rfloor = \mathbf{21\text{ words}}$$
+
+* **Example (16-word burst):** Writing 16 words takes $160\text{ ns}$, during which the 62.5 MHz read domain drains $\lfloor 160 / 16 \rfloor = 10$ words, requiring a minimum depth of $16 - 10 = \mathbf{6\text{ slots}}$.
+* **Power-of-2 Requirement:** Rounding up to the nearest power of 2 ($2^3 = \mathbf{8}$) ensures Gray-code pointers transition by only **1 bit per increment** across the clock-domain crossing (CDC) boundary.
 
 ## List of Verification Checks
 
