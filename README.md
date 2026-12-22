@@ -79,15 +79,15 @@ Each signal belongs strictly to either the **Write (`wclk`)** or **Read (`rclk`)
 
 ### Elaborated RTL Schematic (AMD Vivado)
 
-![Asynchronous FIFO RTL Schematic](docs/ASYNC_FIFO.png)
+![Asynchronous FIFO RTL Schematic](docs/https://github.com/zyphflux/Asynchronous_FIFO_cdc/blob/main/ASYNC_FIFO.png)
 
 ### Behavioral Simulation Waveforms (AMD Vivado)
 *(Place your captured Vivado waveform screenshots inside `docs/`)*
-* **Normal Operation (`tb_normal.sv`):** `docs/tb_normal_waveform.png`
-* **Overflow Protection (`tb_overflow.sv`):** `docs/tb_overflow_waveform.png`
-* **Underflow Protection (`tb_underflow.sv`):** `docs/tb_underflow_waveform.png`
-* **Simultaneous Read & Write (`tb_sim_rw.sv`):** `docs/tb_sim_rw_waveform.png`
-* **Mid-Stream Reset (`tb_mid_reset.sv`):** `docs/tb_mid_reset_waveform.png`
+* **Normal Operation (`tb_normal.sv`):** `docs/https://github.com/zyphflux/Asynchronous_FIFO_cdc/blob/main/normal.png`
+* **Overflow Protection (`tb_overflow.sv`):** `docs/https://github.com/zyphflux/Asynchronous_FIFO_cdc/blob/main/overflow.png`
+* **Underflow Protection (`tb_underflow.sv`):** `docs/https://github.com/zyphflux/Asynchronous_FIFO_cdc/blob/main/underflow.png`
+* **Simultaneous Read & Write (`tb_sim_rw.sv`):** `docs/https://github.com/zyphflux/Asynchronous_FIFO_cdc/blob/main/read_write.png`
+* **Mid-Stream Reset (`tb_mid_reset.sv`):** `docs/https://github.com/zyphflux/Asynchronous_FIFO_cdc/blob/main/mid_reset.png`
 
 ---
 
